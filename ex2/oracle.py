@@ -22,37 +22,47 @@ if mode == "development":
 elif mode == "production":
     print("Production configuration active")
 else:
+    if mode is None:
+        print("WARNING: MATRIX_MODE is missing")
     print("WARNING: MATRIX_MODE should be 'development' or 'production'")
     sys.exit(1)
+checker = 0
+print(f"Mode: {mode}")
 
-if mode is None:
-    print("WARNING: MATRIX_MODE is missing")
-else:
-    print(f"Mode: {mode}")
-
-if database_url is None:
-    print("WARNING: DATABASE_URL is missing")
-else:
+if database_url is not None and database_url:
     print(f"Database: {database_url}")
-
-if api_key is None:
-    print("WARNING: API_KEY is missing")
 else:
+    checker += 1
+    print("WARNING: DATABASE_URL is missing")
+
+if api_key is not None and api_key:
     print(f"Api key: {api_key}")
-
-if log_level is None:
-    print("WARNING: LOG_LEVEL is missing")
 else:
+    checker += 1
+    print("WARNING: API_KEY is missing")
+
+if log_level is not None and log_level:
     print(f"Log Level: {log_level}")
-
-if zion_endpoint is None:
-    print("WARNING: ZION_ENDPOINT is missing")
 else:
+    checker += 1
+    print("WARNING: LOG_LEVEL is missing")
+
+if zion_endpoint is not None and zion_endpoint:
     print(f"Zion Endpoint: {zion_endpoint}")
+else:
+    checker += 1
+    print("WARNING: ZION_ENDPOINT is missing")
 
 print("\nEnvironment security check:")
-print(
-    "[OK] No hardcoded secrets detected\n"
-    "[OK] .env file properly configured\n"
-    "[OK] Production overrides available\n\n"
-    "The Oracle sees all configurations.")
+if checker > 0:
+    print(
+        "[OK] No hardcoded secrets detected\n"
+        "[KO] .env file not properly configured\n"
+        "[OK] Production overrides available\n\n"
+        "The Oracle sees all configurations.")
+else:
+    print(
+        "[OK] No hardcoded secrets detected\n"
+        "[OK] .env file properly configured\n"
+        "[OK] Production overrides available\n\n"
+        "The Oracle sees all configurations.")
